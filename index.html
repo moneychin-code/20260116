@@ -1,0 +1,467 @@
+
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>25-26 五年級第二學期默書及小測認讀詞語遊戲</title>
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, 'Microsoft JhengHei', PingFang TC, Noto Sans TC, sans-serif;
+      background-color: #f0f7ff;
+      display: flex; flex-direction: column; align-items: center;
+      min-height: 100vh; padding: 20px; color: #333;
+      -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button, .option, .mode-label { touch-action: manipulation; }
+
+    .container {
+      max-width: 900px; width: 100%;
+      background-color: #fff; border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0, 100, 200, 0.15);
+      padding: 30px; margin-top: 20px; position: relative; overflow: hidden;
+      contain: content;
+    }
+
+    header { text-align: center; margin-bottom: 20px; }
+    h1 { color: #2c5aa0; font-size: 1.8rem; margin-bottom: 8px; text-shadow: 1px 1px 3px rgba(0,0,0,0.1); }
+
+    .mode-selection-area { text-align: center; padding: 10px; }
+    .mode-selection-area h2 { color: #2c5aa0; margin-bottom: 20px; font-size: 1.5rem; }
+    .mode-selector { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 14px; }
+    .mode-checkbox { display: none; }
+    .mode-label {
+      background-color: #e6f0ff; border: 2px solid #a8c8ff; border-radius: 12px; padding: 15px;
+      font-size: 1rem; cursor: pointer; transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s;
+      min-width: 140px; flex: 1 1 140px; text-align: center; display: flex; flex-direction: column; align-items: center;
+      user-select: none;
+    }
+    .mode-label:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.08); }
+    .mode-checkbox:checked + .mode-label { background-color: #4a7bc8; color: white; border-color: #4a7bc8; }
+    .mode-count { font-size: 0.8rem; opacity: 0.85; margin-top: 5px; }
+
+    .note { color:#666; font-size: 0.9rem; margin-bottom: 18px; }
+    .start-btn {
+      background-color: #4caf50; color: white; border: none; border-radius: 50px;
+      padding: 12px 40px; font-size: 1.2rem; cursor: pointer; transition: transform 0.15s ease;
+      box-shadow: 0 5px 15px rgba(76,175,80,0.3); margin-top: 6px; width: 100%; max-width: 300px; font-weight: 700;
+    }
+    .start-btn:active { transform: scale(0.98); }
+    .start-btn:disabled { background-color: #ccc; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    .game-info { display: flex; justify-content: space-between; background-color: #e6f0ff; border-radius: 15px; padding: 12px 15px; margin-bottom: 20px; }
+    .info-item { text-align: center; flex: 1; }
+    .info-label { font-size: 0.8rem; color: #666; }
+    .info-value { font-size: 1.2rem; font-weight: bold; color: #2c5aa0; }
+
+    .game-card {
+      background-color: #f8fbff; border-radius: 15px; padding: 20px; margin-bottom: 20px; text-align: center;
+      border: 2px dashed #c2d9ff; min-height: 200px; display: flex; flex-direction: column; justify-content: center; align-items: center;
+    }
+    .word-category { font-size: 0.8rem; color: #d32f2f; background-color: #ffebee; padding: 4px 12px; border-radius: 20px; margin-bottom: 15px; }
+    .word-display { font-size: 2rem; color: #2c5aa0; margin: 15px 0; min-height: 50px; font-weight: bold; }
+
+    .audio-btn {
+      background-color: #4a7bc8; color: white; border: none; border-radius: 50px; padding: 12px 25px; font-size: 1.1rem;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 10px; transition: transform 0.12s ease;
+      box-shadow: 0 4px 10px rgba(74,123,200,0.3); user-select: none;
+    }
+    .audio-btn:active { transform: scale(0.97); }
+
+    .options-container { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 20px; }
+    .option {
+      background-color: #fff; border: 2px solid #d1e3ff; border-radius: 12px; padding: 15px; font-size: 1.2rem; cursor: pointer;
+      transition: background-color 0.12s ease, border-color 0.12s ease, transform 0.06s ease;
+      display: flex; align-items: center; justify-content: center; min-height: 60px; text-align: center;
+      user-select: none;
+    }
+    .option:active { transform: scale(0.99); }
+    .option:hover { border-color: #4a7bc8; background-color: #f0f7ff; }
+    .option.correct { background-color: #e8f5e9; border-color: #4caf50; color: #2e7d32; }
+    .option.incorrect { background-color: #ffebee; border-color: #f44336; color: #c62828; }
+
+    .feedback { text-align: center; font-weight: bold; padding: 12px; border-radius: 10px; margin-bottom: 15px; display: none; }
+    .next-btn {
+      background-color: #4caf50; color: white; border: none; border-radius: 50px; padding: 12px 40px; font-size: 1.1rem;
+      cursor: pointer; display: block; margin: 0 auto; width: 100%; max-width: 250px; font-weight: bold;
+      transition: transform 0.12s ease;
+    }
+    .next-btn:active { transform: scale(0.98); }
+    .next-btn:disabled { opacity: 0; pointer-events: none; }
+
+    .progress-bar { height: 8px; background-color: #e6f0ff; border-radius: 10px; margin-top: 20px; overflow: hidden; }
+    .progress { height: 100%; background-color: #4a7bc8; width: 0%; transition: width 0.25s ease; }
+
+    .hidden { display: none; }
+
+    /* 結果徽章樣式 */
+    .rank-badge {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 10px 16px; border-radius: 999px; font-weight: 700; color: #333; margin-bottom: 10px;
+      border: 2px solid rgba(0,0,0,0.06);
+    }
+    .rank-desc { color:#666; margin-top:8px; }
+
+    @media (prefers-color-scheme: dark) {
+      body { background-color: #121212; color: #e0e0e0; }
+      .container { background-color: #1e1e1e; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+      h1 { color: #90caf9; }
+      .game-info { background-color: #2c2c2c; }
+      .info-value { color: #90caf9; }
+      .game-card { background-color: #252525; border-color: #444; }
+      .option { background-color: #2c2c2c; border-color: #444; color: #eee; }
+      .word-display { color: #90caf9; }
+      .rank-badge { color:#111; }
+    }
+
+    @media (max-width: 480px) {
+      .options-container { grid-template-columns: 1fr; }
+      h1 { font-size: 1.4rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>25-26 五年級第二學期默書及小測認讀詞語遊戲</h1>
+  </header>
+
+  <div class="container">
+    <!-- 篩選範疇 -->
+    <div id="mode-selection-area" class="mode-selection-area">
+      <h2>選擇溫習範疇</h2>
+      <div class="mode-selector">
+        <input type="checkbox" id="mode-moci1" class="mode-checkbox" checked />
+        <label for="mode-moci1" class="mode-label">
+          第一次默書 <div class="mode-count">20個詞語</div>
+        </label>
+
+        <input type="checkbox" id="mode-moci2" class="mode-checkbox" checked />
+        <label for="mode-moci2" class="mode-label">
+          第二次默書 <div class="mode-count">20個詞語</div>
+        </label>
+
+        <input type="checkbox" id="mode-chengyu3" class="mode-checkbox" />
+        <label for="mode-chengyu3" class="mode-label">
+          成語(單元三) <div class="mode-count">10個詞語</div>
+        </label>
+
+        <input type="checkbox" id="mode-chengyu4" class="mode-checkbox" />
+        <label for="mode-chengyu4" class="mode-label">
+          成語(單元四) <div class="mode-count">10個詞語</div>
+        </label>
+      </div>
+      <p class="note">📌 每次遊戲會從所選範疇中<i>隨機抽出 20 個詞語</i>。</p>
+      <button class="start-btn" id="start-btn">開始溫習</button>
+    </div>
+
+    <!-- 遊戲區 -->
+    <div id="game-area" class="hidden">
+      <div class="game-info">
+        <div class="info-item">
+          <div class="info-label">進度</div>
+          <div class="info-value"><span id="current">1</span>/<span id="total">0</span></div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">正確</div>
+          <div class="info-value" style="color:#4caf50;"><span id="score">0</span></div>
+        </div>
+      </div>
+
+      <div class="game-card">
+        <div class="word-category" id="word-category">類別</div>
+        <div class="word-display" id="word-display">🎧</div>
+        <button class="audio-btn" id="audio-btn">🔊 播放讀音</button>
+      </div>
+
+      <div id="feedback" class="feedback"></div>
+      <div class="options-container" id="options-container"></div>
+      <button class="next-btn" id="next-btn" disabled>下一題</button>
+
+      <div class="progress-bar">
+        <div class="progress" id="progress"></div>
+      </div>
+    </div>
+
+    <!-- 結果頁 -->
+    <div id="result-screen" class="hidden" style="text-align:center; padding:20px;">
+      <div id="rank-badge" class="rank-badge hidden"></div>
+      <h2 style="color:#4caf50; margin:10px 0 15px;">✅ 溫習完成！</h2>
+      <div style="font-size:1.4rem; margin-bottom:10px;">
+        得分：<span id="final-score">0</span> / <span id="final-total">0</span>
+      </div>
+      <div id="rank-desc" class="rank-desc"></div>
+      <button class="start-btn" style="margin-top:16px;" onclick="location.reload()">重新開始</button>
+    </div>
+  </div>
+
+  <script>
+    // ===== 設定：每回合題數 =====
+    const QUIZ_SIZE = 20;
+
+    // ===== 題庫 =====
+    const wordData = {
+      moci1: [
+        { word: "醉心", category: "第一次默書", options: ["醉心", "貢獻", "迅速", "接觸"] },
+        { word: "貢獻", category: "第一次默書", options: ["貢獻", "堅毅", "豐厚", "艱苦"] },
+        { word: "迅速", category: "第一次默書", options: ["迅速", "枯燥", "批評", "違背"] },
+        { word: "接觸", category: "第一次默書", options: ["接觸", "淘汰", "優秀", "氣餒"] },
+        { word: "堅毅", category: "第一次默書", options: ["堅毅", "勝人一籌", "按部就班", "勇往直前"] },
+        { word: "豐厚", category: "第一次默書", options: ["豐厚", "鍥而不捨", "不以為然", "垂頭喪氣"] },
+        { word: "艱苦", category: "第一次默書", options: ["艱苦", "得天獨厚", "醉心", "貢獻"] },
+        { word: "枯燥", category: "第一次默書", options: ["枯燥", "迅速", "接觸", "堅毅"] },
+        { word: "批評", category: "第一次默書", options: ["批評", "豐厚", "艱苦", "枯燥"] },
+        { word: "違背", category: "第一次默書", options: ["違背", "淘汰", "優秀", "氣餒"] },
+        { word: "淘汰", category: "第一次默書", options: ["淘汰", "勝人一籌", "按部就班", "勇往直前"] },
+        { word: "優秀", category: "第一次默書", options: ["優秀", "鍥而不捨", "不以為然", "垂頭喪氣"] },
+        { word: "氣餒", category: "第一次默書", options: ["氣餒", "得天獨厚", "醉心", "貢獻"] },
+        { word: "勝人一籌", category: "第一次默書", options: ["勝人一籌", "迅速", "接觸", "堅毅"] },
+        { word: "按部就班", category: "第一次默書", options: ["按部就班", "豐厚", "艱苦", "枯燥"] },
+        { word: "勇往直前", category: "第一次默書", options: ["勇往直前", "淘汰", "優秀", "氣餒"] },
+        { word: "鍥而不捨", category: "第一次默書", options: ["鍥而不捨", "勝人一籌", "按部就班", "勇往直前"] },
+        { word: "不以為然", category: "第一次默書", options: ["不以為然", "鍥而不捨", "垂頭喪氣", "得天獨厚"] },
+        { word: "垂頭喪氣", category: "第一次默書", options: ["垂頭喪氣", "得天獨厚", "醉心", "貢獻"] },
+        { word: "得天獨厚", category: "第一次默書", options: ["得天獨厚", "迅速", "接觸", "堅毅"] }
+      ],
+      moci2: [
+        { word: "適宜", category: "第二次默書", options: ["適宜", "鮮豔", "奇異", "允許"] },
+        { word: "鮮豔", category: "第二次默書", options: ["鮮豔", "滋補", "象徵", "廉潔"] },
+        { word: "奇異", category: "第二次默書", options: ["奇異", "平凡", "風味", "輝煌"] },
+        { word: "允許", category: "第二次默書", options: ["允許", "烹調", "遺產", "精細"] },
+        { word: "滋補", category: "第二次默書", options: ["滋補", "菜餚", "美觀", "講究"] },
+        { word: "象徵", category: "第二次默書", options: ["象徵", "垂涎三尺", "不勝枚舉", "博大精深"] },
+        { word: "廉潔", category: "第二次默書", options: ["廉潔", "隨心所欲", "適宜", "鮮豔"] },
+        { word: "平凡", category: "第二次默書", options: ["平凡", "奇異", "允許", "滋補"] },
+        { word: "風味", category: "第二次默書", options: ["風味", "象徵", "廉潔", "平凡"] },
+        { word: "輝煌", category: "第二次默書", options: ["輝煌", "烹調", "遺產", "精細"] },
+        { word: "烹調", category: "第二次默書", options: ["烹調", "菜餚", "美觀", "講究"] },
+        { word: "遺產", category: "第二次默書", options: ["遺產", "垂涎三尺", "不勝枚舉", "博大精深"] },
+        { word: "精細", category: "第二次默書", options: ["精細", "隨心所欲", "適宜", "鮮豔"] },
+        { word: "菜餚", category: "第二次默書", options: ["菜餚", "奇異", "允許", "滋補"] },
+        { word: "美觀", category: "第二次默書", options: ["美觀", "象徵", "廉潔", "平凡"] },
+        { word: "講究", category: "第二次默書", options: ["講究", "烹調", "遺產", "精細"] },
+        { word: "垂涎三尺", category: "第二次默書", options: ["垂涎三尺", "菜餚", "美觀", "講究"] },
+        { word: "不勝枚舉", category: "第二次默書", options: ["不勝枚舉", "垂涎三尺", "博大精深", "隨心所欲"] },
+        { word: "博大精深", category: "第二次默書", options: ["博大精深", "隨心所欲", "適宜", "鮮豔"] },
+        { word: "隨心所欲", category: "第二次默書", options: ["隨心所欲", "奇異", "允許", "滋補"] }
+      ],
+      chengyu3: [
+        { word: "大惑不解", category: "成語(單元三)", options: ["大惑不解", "如痴如醉", "虎視眈眈", "氣宇軒昂"] },
+        { word: "如痴如醉", category: "成語(單元三)", options: ["如痴如醉", "不亦樂乎", "毛骨悚然", "其貌不揚"] },
+        { word: "虎視眈眈", category: "成語(單元三)", options: ["虎視眈眈", "栩栩如生", "惟妙惟肖", "視而不見"] },
+        { word: "氣宇軒昂", category: "成語(單元三)", options: ["氣宇軒昂", "大惑不解", "如痴如醉", "虎視眈眈"] },
+        { word: "不亦樂乎", category: "成語(單元三)", options: ["不亦樂乎", "氣宇軒昂", "毛骨悚然", "其貌不揚"] },
+        { word: "毛骨悚然", category: "成語(單元三)", options: ["毛骨悚然", "栩栩如生", "惟妙惟肖", "視而不見"] },
+        { word: "其貌不揚", category: "成語(單元三)", options: ["其貌不揚", "大惑不解", "如痴如醉", "虎視眈眈"] },
+        { word: "栩栩如生", category: "成語(單元三)", options: ["栩栩如生", "氣宇軒昂", "不亦樂乎", "毛骨悚然"] },
+        { word: "惟妙惟肖", category: "成語(單元三)", options: ["惟妙惟肖", "其貌不揚", "栩栩如生", "視而不見"] },
+        { word: "視而不見", category: "成語(單元三)", options: ["視而不見", "大惑不解", "如痴如醉", "虎視眈眈"] }
+      ],
+      chengyu4: [
+        { word: "一廂情願", category: "成語(單元四)", options: ["一廂情願", "扣人心弦", "如願以償", "刻骨銘心"] },
+        { word: "扣人心弦", category: "成語(單元四)", options: ["扣人心弦", "晴天霹靂", "感人肺腑", "樂極生悲"] },
+        { word: "如願以償", category: "成語(單元四)", options: ["如願以償", "歸心似箭", "如釋重負", "觸景生情"] },
+        { word: "刻骨銘心", category: "成語(單元四)", options: ["刻骨銘心", "一廂情願", "扣人心弦", "如願以償"] },
+        { word: "晴天霹靂", category: "成語(單元四)", options: ["晴天霹靂", "刻骨銘心", "感人肺腑", "樂極生悲"] },
+        { word: "感人肺腑", category: "成語(單元四)", options: ["感人肺腑", "歸心似箭", "如釋重負", "觸景生情"] },
+        { word: "樂極生悲", category: "成語(單元四)", options: ["樂極生悲", "一廂情願", "扣人心弦", "如願以償"] },
+        { word: "歸心似箭", category: "成語(單元四)", options: ["歸心似箭", "刻骨銘心", "晴天霹靂", "感人肺腑"] },
+        { word: "如釋重負", category: "成語(單元四)", options: ["如釋重負", "樂極生悲", "歸心似箭", "觸景生情"] },
+        { word: "觸景生情", category: "成語(單元四)", options: ["觸景生情", "一廂情願", "扣人心弦", "如願以償"] }
+      ]
+    };
+
+    // ===== 狀態 =====
+    let currentWords = [];
+    let currentIndex = 0;
+    let score = 0;
+    let isAnswered = false;
+
+    const startBtn = document.getElementById('start-btn');
+    const gameArea = document.getElementById('game-area');
+    const modeArea = document.getElementById('mode-selection-area');
+    const optionsEl = document.getElementById('options-container');
+    const nextBtn = document.getElementById('next-btn');
+    const wordDisplay = document.getElementById('word-display');
+    const feedbackEl = document.getElementById('feedback');
+
+    // ===== 語音（非阻塞）=====
+    let selectedVoice = null;
+    function chooseMandarinVoice() {
+      const voices = window.speechSynthesis.getVoices();
+      selectedVoice =
+        voices.find(v => /zh-TW/i.test(v.lang)) ||
+        voices.find(v => /zh-CN/i.test(v.lang)) ||
+        voices.find(v => /^zh/i.test(v.lang)) ||
+        null;
+    }
+    if ('speechSynthesis' in window) {
+      chooseMandarinVoice();
+      window.speechSynthesis.onvoiceschanged = () => chooseMandarinVoice();
+    }
+    function speak(text) {
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const msg = new SpeechSynthesisUtterance(text);
+        if (selectedVoice) msg.voice = selectedVoice;
+        msg.rate = 0.9;
+        window.speechSynthesis.speak(msg);
+      } catch (e) { console.warn('TTS failed:', e); }
+    }
+
+    // ===== 工具 =====
+    // Fisher–Yates 洗牌
+    function shuffle(array) {
+      const a = array.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = (Math.random() * (i + 1)) | 0;
+        const t = a[i]; a[i] = a[j]; a[j] = t;
+      }
+      return a;
+    }
+    // 從陣列中隨機抽取 n 個（不重複）
+    function sampleN(array, n) {
+      if (array.length <= n) return shuffle(array);
+      const a = array.slice();
+      for (let i = a.length - 1; i > a.length - 1 - n; i--) {
+        const j = (Math.random() * (i + 1)) | 0;
+        const t = a[i]; a[i] = a[j]; a[j] = t;
+      }
+      return a.slice(a.length - n);
+    }
+
+    function updateProgress() {
+      const perc = (currentIndex / currentWords.length) * 100;
+      document.getElementById('progress').style.width = perc + '%';
+    }
+
+    function renderOptions(data) {
+      optionsEl.innerHTML = '';
+      const opts = shuffle(data.options);
+      for (const opt of opts) {
+        const div = document.createElement('div');
+        div.className = 'option';
+        div.textContent = opt;
+        div.addEventListener('click', () => checkAnswer(opt, div), { passive: true });
+        optionsEl.appendChild(div);
+      }
+    }
+
+    function loadQuestion() {
+      isAnswered = false;
+      const data = currentWords[currentIndex];
+      document.getElementById('current').textContent = String(currentIndex + 1);
+      document.getElementById('total').textContent = String(currentWords.length);
+      document.getElementById('word-category').textContent = data.category;
+      wordDisplay.textContent = '🎧';
+      feedbackEl.style.display = 'none';
+      nextBtn.disabled = true;
+
+      renderOptions(data);
+      updateProgress();
+    }
+
+    function checkAnswer(selected, el) {
+      if (isAnswered) return;
+      isAnswered = true;
+
+      const correctWord = currentWords[currentIndex].word;
+      if (selected === correctWord) {
+        el.classList.add('correct');
+        score++;
+        document.getElementById('score').textContent = String(score);
+      } else {
+        el.classList.add('incorrect');
+        for (const child of optionsEl.children) {
+          if (child.textContent === correctWord) child.classList.add('correct');
+        }
+      }
+      wordDisplay.textContent = correctWord;
+      nextBtn.disabled = false;
+    }
+
+    // 依得分計算等級與稱號（銀牌固定為「學習小先鋒」）
+    function calcRank(score, total) {
+      const pct = total ? (score / total) : 0;
+      if (pct >= 0.85) {
+        return { tier: '金牌', title: '詞語小冠軍', emoji: '🏆', color: '#f4c542' };
+      } else if (pct >= 0.5) {
+        return { tier: '銀牌', title: '學習小先鋒', emoji: '🚀', color: '#c0c0c0' };
+      } else {
+        return { tier: '銅牌', title: '字卡新手冒險者', emoji: '🐣', color: '#cd7f32' };
+      }
+    }
+
+    function showResults() {
+      gameArea.classList.add('hidden');
+      const res = document.getElementById('result-screen');
+      res.classList.remove('hidden');
+      document.getElementById('final-score').textContent = String(score);
+      document.getElementById('final-total').textContent = String(currentWords.length);
+
+      const { tier, title, emoji, color } = calcRank(score, currentWords.length);
+      const badge = document.getElementById('rank-badge');
+      badge.classList.remove('hidden');
+      badge.textContent = '';
+      badge.style.background = color + '22';
+      badge.style.borderColor = color;
+      badge.style.color = '#333';
+
+      const icon = document.createElement('span');
+      icon.textContent = emoji;
+      const txt = document.createElement('span');
+      txt.textContent = `${tier}｜${title}`;
+      badge.appendChild(icon);
+      badge.appendChild(txt);
+
+      const desc = document.getElementById('rank-desc');
+      desc.textContent = (tier === '金牌')
+        ? '太強啦！你就是班級的讀音小達人！'
+        : (tier === '銀牌')
+          ? '很不錯！再挑戰一次，邁向小冠軍！'
+          : '別氣餒～多練幾次，你一定可以更厲害！';
+    }
+
+    // ===== 事件 =====
+    startBtn.addEventListener('click', () => {
+      const selected = [];
+      if (document.getElementById('mode-moci1').checked) selected.push(...wordData.moci1);
+      if (document.getElementById('mode-moci2').checked) selected.push(...wordData.moci2);
+      if (document.getElementById('mode-chengyu3').checked) selected.push(...wordData.chengyu3);
+      if (document.getElementById('mode-chengyu4').checked) selected.push(...wordData.chengyu4);
+
+      if (selected.length === 0) return;
+
+      // 不論選哪些範圍，每次只抽 20 題
+      const picked = sampleN(selected, QUIZ_SIZE);
+      currentWords = shuffle(picked);
+      currentIndex = 0;
+      score = 0;
+      document.getElementById('score').textContent = '0';
+
+      modeArea.classList.add('hidden');
+      gameArea.classList.remove('hidden');
+      loadQuestion();
+      // 若想開始就播讀音（已有手勢），可解除下一行：
+      // speak(currentWords[currentIndex].word);
+    }, { passive: true });
+
+    document.getElementById('audio-btn').addEventListener('click', () => {
+      if (currentWords.length) speak(currentWords[currentIndex].word);
+    }, { passive: true });
+
+    nextBtn.addEventListener('click', () => {
+      currentIndex++;
+      if (currentIndex < currentWords.length) {
+        loadQuestion();
+      } else {
+        showResults();
+      }
+    }, { passive: true });
+  </script>
+</body>
+</html>
